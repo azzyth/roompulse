@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "roompulse"
+version = "0.1.0"
+description = "Local-first, CPU-only laptop-phone proximity alarm with Notion-style context cards and adaptive habit ML."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "psutil>=6.0.0",
+    "qrcode[pil]>=8.0",
+    "scikit-learn>=1.5.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "joblib>=1.4.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+ml = [
+    "lightgbm>=4.5.0",
+]
+audio = [
+    "ggwave>=0.4.2",
+    "sounddevice>=0.5.0",
+]
+tts = [
+    "velvet-tts @ git+https://github.com/ysharma3501/VelvetVoice.git",
+]
+llm = [
+    "torch==2.11.0",
+    "transformers>=5.12,<5.16",
+]
+
+[project.scripts]
+roompulse = "roompulse.api.app:main"
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+include = ["roompulse*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["backend"]
+testpaths = ["backend/tests"]

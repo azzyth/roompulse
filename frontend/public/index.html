@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RoomPulse — Laptop Proximity &amp; Context Card</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div>
+          <h1>RoomPulse</h1>
+          <p id="subtitle">Pengingat lokal laptop ↔ HP saat keluar-masuk kamar</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="presence-pill" class="pill"><span class="dot"></span><span id="presence-text">Checking...</span></span>
+        <span id="safety-pill" class="pill warn">DRY_RUN</span>
+        <button id="lang-btn" class="btn sm" type="button">ID / EN</button>
+        <button id="theme-btn" class="btn sm" type="button">Tema</button>
+        <button id="pair-btn" class="btn sm primary" type="button">Pairing HP</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="col">
+        <article class="block" aria-live="polite">
+          <div class="block-header">
+            <h2 class="block-title" id="card-section-title">Kartu Konteks Terakhir</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <span id="trigger-pill" class="pill">—</span>
+              <span id="verify-pill" class="pill">—</span>
+            </div>
+          </div>
+
+          <h3 id="card-headline" class="card-headline">Memuat konteks laptop...</h3>
+          <p id="card-body" class="card-body"></p>
+          <p id="redacted-note" style="font-size:12px;color:var(--muted);margin:-6px 0 12px;display:none;"></p>
+
+          <div class="meta-grid">
+            <div class="meta-cell">
+              <span class="meta-label" id="lbl-battery">Baterai</span>
+              <span class="meta-val" id="val-battery">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label" id="lbl-idle">Diam</span>
+              <span class="meta-val" id="val-idle">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label" id="lbl-tabs">Jendela/Tab</span>
+              <span class="meta-val" id="val-tabs">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label" id="lbl-category">Aktivitas</span>
+              <span class="meta-val" id="val-category">—</span>
+            </div>
+          </div>
+
+          <details class="callout" open>
+            <summary id="lbl-next-steps">Langkah cepat</summary>
+            <ul id="next-steps-list"></ul>
+          </details>
+
+          <details class="callout" open>
+            <summary id="lbl-why-now">Kenapa diingatkan sekarang? (Habit ML)</summary>
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:12px;color:var(--muted);">
+              <span><strong id="lbl-priority">Prioritas ntfy</strong>: <span id="val-priority">—</span></span>
+              <span><strong id="lbl-confidence">Skor relevansi</strong>: <span id="val-confidence">—</span></span>
+              <span><strong id="lbl-latency">Inferensi CPU</strong>: <span id="val-latency">—</span></span>
+            </div>
+            <div id="ml-reasons"></div>
+          </details>
+
+          <div id="card-keywords" class="tag-row"></div>
+
+          <div class="actions-row">
+            <button id="act-resume" class="btn primary" type="button">Lanjut 25m</button>
+            <button id="act-snooze" class="btn" type="button">Snooze 15m</button>
+            <button id="act-voice" class="btn accent" type="button">Bacakan</button>
+            <button id="act-lock" class="btn" type="button">Lock Laptop</button>
+            <button id="act-sleep" class="btn danger" type="button">Sleep Laptop</button>
+          </div>
+          <div class="actions-row" style="margin-top:8px;">
+            <button id="act-helpful" class="btn sm" type="button">👍 Pas banget</button>
+            <button id="act-dismiss" class="btn sm" type="button">👎 Nanti dulu</button>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-header">
+            <h2 class="block-title" id="lbl-presence-title">Kontrol Proximity &amp; Simulator Demo</h2>
+          </div>
+          <p id="lbl-presence-help" style="margin:0 0 12px;font-size:13px;color:var(--muted);"></p>
+          <div class="actions-row" style="margin-top:0;">
+            <button id="btn-heartbeat" class="btn sm" type="button">Kirim Wi-Fi Heartbeat</button>
+            <button id="btn-gg-ultra" class="btn sm accent" type="button">Cek Ruangan (ggwave Ultrasonik)</button>
+            <button id="btn-gg-audible" class="btn sm" type="button">Fallback Nada Lembut</button>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm sim-btn" data-scenario="enter_room" id="sim-enter" type="button">Masuk kamar (Skripsi)</button>
+            <button class="btn sm sim-btn" data-scenario="leave_room" id="sim-leave" type="button">Keluar kamar (Lupa)</button>
+            <button class="btn sm sim-btn" data-scenario="low_battery_away" id="sim-lowbatt" type="button">Baterai 18% (Keluar)</button>
+            <button class="btn sm sim-btn" data-scenario="late_night_study" id="sim-latenight" type="button">Begadang + ggwave</button>
+            <button class="btn sm sim-btn" data-scenario="media_chill" id="sim-media" type="button">Santai (YouTube)</button>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-header">
+            <h2 class="block-title" id="lbl-ml-title">Benchmark Habit Predictor (60 Hari, Anti-Leakage)</h2>
+            <span id="ml-selected-badge" class="pill warn">—</span>
+          </div>
+          <p id="lbl-ml-subtitle" style="margin:0 0 10px;font-size:12px;color:var(--muted);"></p>
+          <div id="ml-bars"></div>
+          <table class="metrics-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Val PR-AUC</th>
+                <th>Test PR-AUC</th>
+                <th>Test F1</th>
+                <th>ECE</th>
+                <th>p95 (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="ml-table-body"></tbody>
+          </table>
+        </article>
+      </section>
+
+      <aside class="col">
+        <article class="block">
+          <div class="block-header">
+            <h2 class="block-title" id="lbl-pomo-title">Timer Fokus</h2>
+            <div style="display:flex;gap:6px;">
+              <button id="pomo-work-btn" class="btn sm" type="button">Fokus 25m</button>
+              <button id="pomo-break-btn" class="btn sm" type="button">Istirahat 5m</button>
+            </div>
+          </div>
+          <div id="pomo-display" class="pomo-display">25:00</div>
+          <div class="actions-row" style="margin-top:0;">
+            <button id="pomo-toggle" class="btn primary sm" type="button">Mulai</button>
+            <button id="pomo-reset" class="btn sm" type="button">Reset</button>
+          </div>
+        </article>
+
+        <article class="block">
+          <div class="block-header">
+            <h2 class="block-title" id="lbl-todo-title">Catatan &amp; To-Do Kamar</h2>
+          </div>
+          <form id="todo-form" class="todo-form">
+            <input id="todo-input" type="text" placeholder="Tulis 1 hal kecil sebelum lupa..." required />
+            <button id="todo-add-btn" class="btn primary sm" type="submit">Tambah</button>
+          </form>
+          <ul id="todo-list" class="todo-list"></ul>
+        </article>
+
+        <article class="block">
+          <div class="block-header">
+            <h2 class="block-title" id="lbl-ntfy-title">Pratinjau Notifikasi ntfy Android</h2>
+          </div>
+          <div id="ntfy-preview" class="ntfy-box"></div>
+        </article>
+
+        <article class="block">
+          <div class="block-header">
+            <h2 class="block-title" id="lbl-audit-title">Log Aktivitas &amp; Aksi Aman</h2>
+          </div>
+          <div id="audit-log" class="log-list"></div>
+        </article>
+      </aside>
+    </main>
+
+    <dialog id="pairing-modal" class="modal">
+      <div class="block-header" style="margin-bottom:6px;">
+        <h2 class="block-title" id="lbl-pairing-title">Sambungkan HP Android</h2>
+        <button id="pair-close" class="btn sm" type="button">Tutup</button>
+      </div>
+      <p id="lbl-pairing-desc" style="font-size:13px;color:var(--muted);margin:0 0 8px;"></p>
+      <div class="qr-frame">
+        <img id="pairing-qr" alt="RoomPulse Pairing QR" />
+      </div>
+      <div style="font-size:12px;color:var(--muted);">Dashboard URL</div>
+      <div id="pair-url" class="code-line">—</div>
+      <div style="font-size:12px;color:var(--muted);">ntfy Alert Topic (subscribe on Android ntfy app)</div>
+      <div id="pair-alert-topic" class="code-line">—</div>
+      <div style="font-size:12px;color:var(--muted);">ntfy Private Command Topic</div>
+      <div id="pair-cmd-topic" class="code-line">—</div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status"></div>
+    <script type="module" src="/assets/js/app.js"></script>
+  </body>
+</html>

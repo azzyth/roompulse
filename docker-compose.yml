@@ -1,0 +1,20 @@
+services:
+  ntfy:
+    image: binwiederhier/ntfy:latest
+    container_name: roompulse-ntfy
+    command:
+      - serve
+    environment:
+      - TZ=Asia/Jakarta
+      - NTFY_BASE_URL=http://localhost:8090
+      - NTFY_CACHE_FILE=/var/cache/ntfy/cache.db
+      - NTFY_ATTACHMENT_CACHE_DIR=/var/cache/ntfy/attachments
+      - NTFY_ENABLE_LOGIN=true
+    ports:
+      - "8090:80"
+    volumes:
+      - ntfy_cache:/var/cache/ntfy
+    restart: unless-stopped
+
+volumes:
+  ntfy_cache:

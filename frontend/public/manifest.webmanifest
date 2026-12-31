@@ -1,0 +1,11 @@
+{
+  "name": "RoomPulse — Laptop Context & Proximity",
+  "short_name": "RoomPulse",
+  "description": "Local-first laptop-phone proximity reminder with Notion-style context cards.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F3",
+  "theme_color": "#191919",
+  "orientation": "portrait-primary",
+  "icons": []
+}

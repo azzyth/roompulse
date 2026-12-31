@@ -1,0 +1,11 @@
+{
+  "name": "roompulse-pwa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-build Notion-style PWA for RoomPulse (runs directly via FastAPI static host or any static server).",
+  "scripts": {
+    "check": "node --check public/js/i18n.js && node --check public/js/db.js && node --check public/js/speech.js && node --check public/js/ggwaveClient.js && node --check public/js/app.js && node --check public/sw.js",
+    "build": "npm run check && echo 'Zero-build ES module PWA verified cleanly.'"
+  }
+}
